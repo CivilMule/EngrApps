@@ -32,7 +32,7 @@ class RenameApp(CTkDnD):
         
         # 1. Apply Window Settings
         self.title("File Renamer App")
-        self.geometry("600x550")
+        self.geometry("600x620")
         self.configure(fg_color=C_BG)
         
         self.files_to_rename = []
@@ -146,13 +146,29 @@ class RenameApp(CTkDnD):
         )
         self.radio_prepend.pack(side="left", padx=10)
 
-        # --- Input Label & Field ---
-        self.lbl_input = ctk.CTkLabel(card, text="Suffix to append:", font=self.font_normal, text_color=C_TEXT_PRIMARY)
+        self.radio_replace = ctk.CTkRadioButton(
+            radio_frame,
+            text="Find & Replace",
+            variable=self.radio_var,
+            value="replace",
+            command=self.update_label,
+            font=self.font_normal,
+            text_color=C_TEXT_PRIMARY,
+            fg_color=C_ACCENT,
+            hover_color=C_BTN_HOVER
+        )
+        self.radio_replace.pack(side="left", padx=10)
+
+        # --- Append/Prepend Input ---
+        self.input_frame = ctk.CTkFrame(card, fg_color="transparent")
+        self.input_frame.pack(pady=(0, 20))
+
+        self.lbl_input = ctk.CTkLabel(self.input_frame, text="Suffix to append:", font=self.font_normal, text_color=C_TEXT_PRIMARY)
         self.lbl_input.pack(pady=(0, 5))
 
         self.entry_suffix = ctk.CTkEntry(
-            card, 
-            placeholder_text="Enter text here...", 
+            self.input_frame,
+            placeholder_text="Enter text here...",
             width=300,
             height=35,
             font=self.font_normal,
@@ -160,7 +176,40 @@ class RenameApp(CTkDnD):
             border_color=C_CARD_BORDER,
             text_color=C_TEXT_PRIMARY
         )
-        self.entry_suffix.pack(pady=(0, 20))
+        self.entry_suffix.pack()
+
+        # --- Find/Replace Inputs ---
+        self.replace_frame = ctk.CTkFrame(card, fg_color="transparent")
+
+        self.lbl_find = ctk.CTkLabel(self.replace_frame, text="Text to find:", font=self.font_normal, text_color=C_TEXT_PRIMARY)
+        self.lbl_find.pack(pady=(0, 5))
+
+        self.entry_find = ctk.CTkEntry(
+            self.replace_frame,
+            placeholder_text="Enter text to find...",
+            width=300,
+            height=35,
+            font=self.font_normal,
+            fg_color=C_INPUT_BG,
+            border_color=C_CARD_BORDER,
+            text_color=C_TEXT_PRIMARY
+        )
+        self.entry_find.pack(pady=(0, 10))
+
+        self.lbl_replace = ctk.CTkLabel(self.replace_frame, text="Replace with:", font=self.font_normal, text_color=C_TEXT_PRIMARY)
+        self.lbl_replace.pack(pady=(0, 5))
+
+        self.entry_replace = ctk.CTkEntry(
+            self.replace_frame,
+            placeholder_text="Enter replacement text...",
+            width=300,
+            height=35,
+            font=self.font_normal,
+            fg_color=C_INPUT_BG,
+            border_color=C_CARD_BORDER,
+            text_color=C_TEXT_PRIMARY
+        )
+        self.entry_replace.pack(pady=(0, 20))
 
         # --- Run Button ---
         self.btn_run = ctk.CTkButton(
@@ -181,9 +230,17 @@ class RenameApp(CTkDnD):
         ctk.set_appearance_mode(choice)
 
     def update_label(self):
-        if self.radio_var.get() == "prepend":
+        mode = self.radio_var.get()
+        if mode == "replace":
+            self.input_frame.pack_forget()
+            self.replace_frame.pack(pady=(0, 20), before=self.btn_run)
+        elif mode == "prepend":
+            self.replace_frame.pack_forget()
+            self.input_frame.pack(pady=(0, 20), before=self.btn_run)
             self.lbl_input.configure(text="Prefix to prepend:")
         else:
+            self.replace_frame.pack_forget()
+            self.input_frame.pack(pady=(0, 20), before=self.btn_run)
             self.lbl_input.configure(text="Suffix to append:")
 
     def handle_drop(self, event):
@@ -208,13 +265,19 @@ class RenameApp(CTkDnD):
 
     def process_rename(self):
         text_str = self.entry_suffix.get()
-        is_append = (self.radio_var.get() == "append")
+        mode = self.radio_var.get()
+        find_text = self.entry_find.get() if mode == "replace" else ""
+        replacement_text = self.entry_replace.get() if mode == "replace" else ""
 
         if not self.files_to_rename:
             messagebox.showwarning("Warning", "Please drop files or a folder first!")
             return
 
-        if not text_str:
+        if mode == "replace" and not find_text:
+            messagebox.showwarning("Warning", "Please enter text to find.")
+            return
+
+        if mode != "replace" and not text_str:
             reply = messagebox.askyesno("Wait", "The string is empty. Continue anyway?")
             if not reply:
                 return
@@ -228,7 +291,12 @@ class RenameApp(CTkDnD):
                     folder, filename = os.path.split(full_path)
                     name, ext = os.path.splitext(filename)
 
-                    new_name = f"{name}{text_str}{ext}" if is_append else f"{text_str}{name}{ext}"
+                    if mode == "replace":
+                        new_name = f"{name.replace(find_text, replacement_text)}{ext}"
+                    elif mode == "append":
+                        new_name = f"{name}{text_str}{ext}"
+                    else:
+                        new_name = f"{text_str}{name}{ext}"
                     new_path = os.path.join(folder, new_name)
 
                     try:
@@ -255,6 +323,8 @@ class RenameApp(CTkDnD):
             self.files_to_rename = []
             self.lbl_status.configure(text="No files or folders selected.")
             self.entry_suffix.delete(0, tk.END)
+            self.entry_find.delete(0, tk.END)
+            self.entry_replace.delete(0, tk.END)
 
         except Exception as e:
             messagebox.showerror("Error", f"An error occurred: {e}")
