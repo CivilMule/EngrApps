@@ -48,12 +48,12 @@ Enforce the following exact color palette across the entire application and any 
 * Include an **`Export PDF Report`** button (styled with `#ff6200` or `#0f2137`) that opens a `QFileDialog` to save a formatted `.pdf` report (using `ReportLab` or PySide6's `QTextDocument` + `QPdfWriter`).
 * Style the PDF consistently using the `#0f2137` Navy, `#ff6200` Orange, `#f8fafc` Light Gray, and `#cad5e2` Medium Gray (borders only) palette.
 * Every exported PDF report must contain the following structured sections:
-  1. **Header & Metadata**: Application title, project/run name, date/time, and software/library versions.
+  1. **Header & Metadata**: Application title, project/run name, date/time and software versions.
   2. **Problem Statement**: Clear summary of the problem being solved and key input parameters.
   3. **Assumptions**: Explicit list of engineering, analytical, or modeling assumptions applied.
   4. **Code References Used**: Complete list of standards, codes, and sections cited.
   5. **Equations Used**: Cleanly formatted equations with variable definitions and units.
-  6. **Solution Narrative & Step-by-Step Methodology**: A concise narrative walking through the exact steps employed to solve the problem, with clear explanations of the reasoning and intermediate results for each step, concluding with the final results.
+  6. **Solution Narrative & Step-by-Step Methodology**: A concise narrative walking through the exact steps employed to solve the problem, with clear explanations of the reasoning, code references used, and intermediate results for each step, concluding with the final results.
 
 ---
 
