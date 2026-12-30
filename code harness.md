@@ -7,7 +7,7 @@ You are an expert Python and PySide6 desktop software engineer. Build a complete
 ## 1. Window Geometry & Screen Positioning
 * On startup, automatically size and position the main window (`QMainWindow`) to occupy the **right 70% of the primary screen's available workspace** (excluding the OS taskbar/dock).
 * Compute geometry using `QApplication.primaryScreen().availableGeometry()` so the window does not overlap system bars:
-  * `width = int(avail.width() * 0.70)`
+  * `width = avail.width()`
   * `height = avail.height()`
   * `x = avail.x() + (avail.width() - width)`
   * `y = avail.y()`
